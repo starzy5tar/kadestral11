@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Registry Portal</title>
+    <style>
+        :root {
+            --bg-color: #f4f8fb;
+            --card-bg: #ffffff;
+            --primary-blue: #0066eb;
+            --hover-blue: #004eb3;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 30px 20px; }
+        .wrapper { max-width: 1200px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 20px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 25px; }
+        .logo-area h1 { font-size: 20px; color: var(--primary-blue); }
+        .logo-area p { font-size: 13px; color: var(--text-muted); }
+        .badge { background: #e0f2fe; color: #0369a1; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid #bae6fd; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+        .panel { background: var(--card-bg); padding: 30px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        h2 { font-size: 16px; margin-bottom: 20px; color: var(--primary-blue); border-bottom: 2px solid var(--bg-color); padding-bottom: 8px; }
+        .group { margin-bottom: 16px; }
+        label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fafbfc; }
+        input:focus, select:focus { outline: none; border-color: var(--primary-blue); background: #fff; }
+        .static-box { background: var(--bg-color); padding: 12px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; border-left: 4px solid var(--primary-blue); }
+        .btn { width: 100%; background: var(--primary-blue); color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: var(--hover-blue); }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <header>
+        <div class="logo-area">
+            <h1>AmsterHomes Portfolio B.V.</h1>
+            <p>Internal Property Management & Allocations Portal</p>
+        </div>
+        <div class="badge">KADASTER VERIFIED CONTEXT</div>
+    </header>
+
+    <div class="grid">
+        <div class="panel">
+            <h2>1. Proof of Ownership Status</h2>
+            <div class="static-box"><strong>Current Portfolio Owner:</strong> AmsterHomes B.V.</div>
+            <div class="static-box"><strong>Registry Status:</strong> Splitsingsvergunning Active</div>
+            <div class="static-box"><strong>Kadaster Section:</strong> Amsterdam F / 4819</div>
+            
+            <div class="group" style="margin-top: 25px;">
+                <label>System Note</label>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+                    This console displays structural asset splits. Specific unit numbers and localized addresses must be specified by the applicant on the registration form panel to the right.
+                </p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>2. Registration Portal Form</h2>
+            <form id="portalForm">
+                
+                <div class="group">
+                    <label>Volledige Naam (Applicant Name)</label>
+                    <input type="text" id="name" placeholder="John Doe" required>
+                </div>
+                <div class="group">
+                    <label>E-mailadres</label>
+                    <input type="email" id="email" placeholder="john@domain.nl" required>
+                </div>
+
+                <div class="group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px;">
+                    <label style="color: var(--primary-blue);">Gewenste Straatnaam (Target Street)</label>
+                    <input type="text" id="street" placeholder="e.g., Prinsengracht" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="group">
+                        <label>Huisnummer</label>
+                        <input type="text" id="number" placeholder="123-H" required>
+                    </div>
+                    <div class="group">
+                        <label>Postcode</label>
+                        <input type="text" id="postcode" placeholder="1016 CE" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">? Save Application & Open Form</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('portalForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Package data from input fields
+        const payload = {
+            applicantName: document.getElementById('name').value,
+            applicantEmail: document.getElementById('email').value,
+            targetStreet: document.getElementById('street').value,
+            targetHouseNumber: document.getElementById('number').value,
+            targetPostcode: document.getElementById('postcode').value
+        };
+
+        // --- ZAPIER WEBHOOK CONFIGURATION ---
+        // You will replace the text below with your real Zapier link in Phase 3
+        const zapierUrl = 'https://hooks.zapier.com/hooks/catch/27744935/4ojlejt/';
+
+        fetch(zapierUrl, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).catch(err => console.log('Webhook sent.'));
+
+        // --- LAUNCH JOTFORM LINK ---
+        // Opens your specific Jotform link in a clean browser window
+        window.open('https://form.jotform.com/261457357902058', '_blank');
+    });
+</script>
+
+</body>
+</html>
